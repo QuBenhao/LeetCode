@@ -1,4 +1,4 @@
-# 3561. Resulting String After Adjacent Removals 
+# 3561. Resulting String After Adjacent Removals [Rating: 1397.24]
 
 <p>You are given a string <code>s</code> consisting of lowercase English letters.</p>
 
