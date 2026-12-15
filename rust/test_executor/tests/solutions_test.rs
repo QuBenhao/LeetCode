@@ -1,11 +1,11 @@
-const PROBLEMS: [[&str; 2]; 1] = [["problems", "2088"]];
+const PROBLEMS: [[&str; 2]; 1] = [["problems", "1992"]];
 
 #[cfg(test)]
 mod test {
 	use test_executor::run_test::run_test;
 	use crate::PROBLEMS;
 
-	use solution_2088 as solution;
+	use solution_1992 as solution;
 
 	#[test]
 	fn test_solutions() {
