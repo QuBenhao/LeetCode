@@ -63,8 +63,8 @@ other agents. Review their filesystem permissions separately.
 ## ICPC Contest Coach (Harness-Agnostic)
 The coach protocol lives in `skills/contest-coach/SKILL.md` and applies to every
 coding agent (Claude Code, Codex, Cursor, Antigravity, Forge, ...). Claude Code
-also exposes it as `/coach:diagnose`, `/coach:drill`, `/coach:mock`, `/coach:hint`
-and `/coach:postmortem` (`.claude/commands/`); other harnesses follow the
+also exposes it as `/coach-diagnose`, `/coach-drill`, `/coach-mock`, `/coach-hint`
+and `/coach-postmortem` (`.claude/commands/`); other harnesses follow the
 "Workflows" table in the skill. The judge is `python3 -m coach`: Python 3
 standard library only, no network, no API keys. It is offline tooling and never
 needs `COOKIE`, `LEETCODE_USER` or any other credential.

@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 from coach import scaffold
@@ -44,6 +45,18 @@ def _resolve_problem(root: CoachRoot, ledger: Ledger, ref: str | None) -> Path:
     if len(problems) != 1:
         raise JudgeError("several problems in this session: pass --problem " + " | ".join(p.name for p in problems))
     return problems[0]
+
+
+def _recording_session(root: CoachRoot, ledger: Ledger, problem_dir: Path) -> dict | None:
+    """The active session, but only when the problem folder lives inside that session's workspace.
+
+    A folder from another session or from outside the workspace is judged as sessionless: nothing
+    is recorded, so it can neither credit an AC nor add dirt to the active session.
+    """
+    session = ledger.active_session()
+    if session and problem_dir.resolve().is_relative_to(root.session_dir(session["name"]).resolve()):
+        return session
+    return None
 
 
 def _start(ledger: Ledger, kind: str, name: str, minutes: int, problems: list[str], authored: bool = False) -> dict:
@@ -153,7 +166,7 @@ def cmd_test(args, root, ledger) -> int:
         _print_case(case, f"{problem_dir.name} {case.name}")
     overall = next((c for c in cases if c.verdict != "AC"), None)
     verdict = overall.verdict if overall else "AC"
-    _record(ledger, ledger.active_session(), problem_dir.name, meta, overall or cases[-1], "test", not args.no_record)
+    _record(ledger, _recording_session(root, ledger, problem_dir), problem_dir.name, meta, overall or cases[-1], "test", not args.no_record)
     if verdict != "AC":
         print(f"Verdict: {verdict}   penalty +{PENALTY_PER_FAIL}")
         return 1
@@ -176,7 +189,7 @@ def cmd_stress(args, root, ledger) -> int:
     print("--- worst case per tier (wall time / peak RSS) ---")
     for tier, stats in tier_summary(report.rows).items():
         print(f"{tier:<8} {stats['wall']:6.2f}s {stats['rss'] >> 20:4d} MB")
-    session = ledger.active_session()
+    session = _recording_session(root, ledger, problem_dir)
     if report.ok:
         seed, tier, label, verdict, wall, rss = report.rows[-1]
         _record(ledger, session, problem_dir.name, meta, CaseResult("stress", "AC", None, wall, rss), "stress", not args.no_record)
@@ -228,7 +241,7 @@ def cmd_start(args, root, ledger) -> int:
 
 def cmd_hint(args, root, ledger) -> int:
     problem_dir = _resolve_problem(root, ledger, args.problem)
-    session = ledger.active_session()
+    session = _recording_session(root, ledger, problem_dir)  # None: sessionless, nothing is logged
     pid = problem_dir.name
     used = max([e["tier"] for e in ledger.events if e["type"] == "hint" and e["problem"] == pid
                 and e.get("session") == (session or {}).get("name")], default=0)
@@ -270,13 +283,13 @@ def cmd_status(args, root, ledger) -> int:
             print(f"  {pid:<10} {progress_text(s):<24} dirt +{s['dirt']}")
     else:
         print("No active session.")
-    subs = [e for e in ledger.events if e["type"] == "submission"]
-    if subs:
-        tally = {}
-        for e in subs:
-            tally[e["verdict"]] = tally.get(e["verdict"], 0) + 1
-        print(f"Ledger: {len(subs)} submissions (" + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())) + f") · penalty +{sum(e['penalty'] for e in subs)} min")
     a = analyze(ledger.events)
+    subs = [e for e in ledger.events if e["type"] == "submission"]
+    if subs or a["penalty"]:
+        # The penalty comes from analyze(): same rules as `coach report` (paid hints count, post-AC failures do not).
+        tally = Counter(e["verdict"] for e in subs)
+        parts = [f"{len(subs)} submissions (" + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())) + ")"] if subs else []
+        print("Ledger: " + " · ".join([*parts, f"penalty +{a['penalty']} min"]))
     print(f"Readiness: {a['score']}/100 · next drill: {next_drill_command(a)}")
     return 0
 

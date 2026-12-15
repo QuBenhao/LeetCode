@@ -366,18 +366,55 @@ class CliFlowTests(unittest.TestCase):
         self.assertEqual(hints(), [1, 2])
         self.assertRegex(self.coach("status")[1], r"AC at 0 min\s+dirt \+0")
         self.assertIn("| AC at 0 min | +0 |", self.coach("report")[1])
+        (problem / SOLUTION_FILE).write_text("print(0)\n")
+        self.coach("test")  # a failed submission after the AC is logged, but it is not dirt
+        status = self.coach("status")[1]
+        self.assertRegex(status, r"AC at 0 min\s+dirt \+0")
+        self.assertIn("penalty +0 min", status)  # `coach status` applies the rules of `coach report`
 
         (self.root / "state.json").write_text(json.dumps({"version": 1, "events": []}))  # no active session
         code, out = self.coach("hint", str(pack("diag_a")), "--tier", "1")
         self.assertEqual((code, "Hint tier 1" in out, "Dirt" in out), (0, True, False))
         self.assertEqual(hints(), [])  # nothing is logged or charged without a session
 
+    def test_a_problem_outside_the_active_session_is_judged_as_sessionless(self):
+        def session_events(name):
+            return [(e["type"], e.get("verdict", e.get("tier"))) for e in json.loads((self.root / "state.json").read_text())["events"]
+                    if e.get("session", e.get("name")) == name]
+
+        self.coach("init-contest", "diagnostic", "--pack")
+        earlier = self.root / "workspace" / "diagnostic" / "diag_a"
+        shutil.copy(pack("diag_a") / HIDDEN_DIR / "sol.py", earlier / SOLUTION_FILE)
+        self.coach("stress", "--problem", "diag_a", "--seeds", "1")
+        self.coach("init-contest", "diagnostic2", "--pack")  # this is now the active session
+        outside = self.root / "outside" / "diag_a"  # not in any workspace
+        shutil.copytree(earlier, outside)
+        for folder in (earlier, outside):
+            code, out = self.coach("stress", "--problem", str(folder), "--seeds", "1")
+            self.assertEqual((code, "Verdict: AC" in out), (0, True), folder)  # still judged ...
+            self.coach("test", "--problem", str(folder))
+            code, out = self.coach("hint", str(folder))
+            self.assertEqual((code, "Dirt" in out), (0, False), folder)  # ... but credited to no session
+        self.assertEqual(session_events("diagnostic2"), [("session_start", None)])
+        self.assertEqual(session_events("diagnostic"), [("session_start", None), ("submission", "AC")])
+        status = self.coach("status")[1]
+        self.assertIn("Session: diagnostic2", status)
+        self.assertNotIn("  diag_a", status)  # no per-problem row: nothing of the outside runs reached this session
+        self.assertNotIn("AC at", status)
+
+        for _ in range(2):  # the session's own problem pays for its tier-2 hint as usual
+            self.coach("hint", "diag_a")
+        self.assertEqual(session_events("diagnostic2"), [("session_start", None), ("hint", 1), ("hint", 2)])
+        self.assertRegex(self.coach("status")[1], r"diag_a\s+opened\s+dirt \+5")
+
     def test_hint_without_tier_advances_one_tier_per_call(self):
         self.coach("drill", "--pack", "diag_a")
         served = [self.coach("hint", "diag_a")[1] for _ in range(3)]
         self.assertEqual([re.search(r"Hint tier (\d)", out).group(1) for out in served], ["1", "2", "3"])
         self.assertEqual(["Dirt +5" in served[1], "Dirt +5" in served[2]], [True, True])  # tier 2 and tier 3 cost +5 each
-        self.assertIn("dirt +10", self.coach("status")[1])
+        status = self.coach("status")[1]
+        self.assertIn("dirt +10", status)
+        self.assertIn("penalty +10 min", status)  # the same penalty `coach report` computes, paid hints included
         code, out = self.coach("hint", "diag_a")
         self.assertEqual(code, 2)
         self.assertIn("All 3 hint tiers for 'diag_a' were served", out)

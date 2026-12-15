@@ -345,7 +345,7 @@ Code, Codex, Forge, Cursor or any other agent:
 - `skills/contest-coach/SKILL.md`: the harness-agnostic protocol (contests, drills,
   hints, postmortems).
 - `.claude/commands/coach-*.md`: the same protocol as Claude Code slash commands
-  (`/coach:diagnose`, `/coach:drill`, `/coach:mock`, `/coach:hint`, `/coach:postmortem`).
+  (`/coach-diagnose`, `/coach-drill`, `/coach-mock`, `/coach-hint`, `/coach-postmortem`).
 
 The agent is the coach; `python3 -m coach` is the judge. Every verdict, hint and
 penalty comes from the CLI and is appended to a local ledger, so a session is scored

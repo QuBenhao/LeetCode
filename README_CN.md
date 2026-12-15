@@ -187,7 +187,7 @@ Agent 中读法一致：
 - `AGENTS.md` 与 `CLAUDE.md`：每个 Agent 都会加载的仓库级教练规则。
 - `skills/contest-coach/SKILL.md`：与工具无关的协议（模拟赛、专项训练、提示、复盘）。
 - `.claude/commands/coach-*.md`：同一协议的 Claude Code 斜杠命令形式
-  （`/coach:diagnose`、`/coach:drill`、`/coach:mock`、`/coach:hint`、`/coach:postmortem`）。
+  （`/coach-diagnose`、`/coach-drill`、`/coach-mock`、`/coach-hint`、`/coach-postmortem`）。
 
 Agent 扮演教练，`python3 -m coach` 扮演评测机。每个评测结果、提示和罚时都来自
 命令行工具，并追加写入本地账本，因此一场比赛的成绩来自数字而非印象。

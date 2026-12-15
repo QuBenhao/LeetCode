@@ -8,6 +8,7 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 import coach.report as coach_report
 from coach.judge import PENALTY_PER_FAIL
@@ -43,6 +44,16 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(json.loads(self.path.read_text())["events"][1]["verdict"], "WA")
         reloaded.append({"type": "submission", "session": "c1", "problem": "p", "verdict": "AC"})
         self.assertEqual(len(Ledger(self.path).events), 3)  # append-only: earlier events are kept verbatim
+
+    def test_failed_flush_leaves_no_temp_file_behind(self):
+        ledger = Ledger(self.path)
+        with mock.patch("coach.ledger.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                ledger.append({"type": "session_start", "name": "c1"})
+        self.assertEqual(list(self.path.parent.glob(".state-*")), [])
+        self.assertFalse(self.path.exists())
+        ledger.append({"type": "session_start", "name": "c1"})  # the lock was released: writing still works
+        self.assertEqual(len(Ledger(self.path).events), 1)
 
     def test_corrupt_or_missing_state_starts_empty(self):
         self.assertEqual(Ledger(self.path).events, [])

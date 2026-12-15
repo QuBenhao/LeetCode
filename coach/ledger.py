@@ -48,9 +48,13 @@ class Ledger:
     def _flush(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=".state-", suffix=".json")
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump({"version": 1, "events": self.events}, handle, indent=1)
-        os.replace(tmp, self.path)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump({"version": 1, "events": self.events}, handle, indent=1)
+            os.replace(tmp, self.path)
+        except BaseException:  # never leave a half-written temp file behind
+            Path(tmp).unlink(missing_ok=True)
+            raise
 
     def active_session(self) -> dict | None:
         """The latest session start. Its clock anchors are those of `coach start` when the
