@@ -256,3 +256,16 @@ When enabled, the system compares:
 If a similar problem is found (≥70% similarity), only `link.json` is created instead of solution files.
 
 For GitHub Actions, set `AUTO_LINK_SIMILAR` secret to `true` in repository settings.
+
+## ICPC Contest Coach
+
+An offline contest coach pairs this agent with a local ACM judge (`python3 -m coach`,
+Python 3 standard library only). The protocol is harness-agnostic and documented in
+`skills/contest-coach/SKILL.md` and the "ICPC Contest Coach" section of `AGENTS.md`;
+the same rules apply here. Slash commands: `/coach:diagnose` (90-minute Day 1
+diagnostic on the three bundled problems), `/coach:drill`, `/coach:mock`, `/coach:hint`,
+`/coach:postmortem`.
+
+- Start every coach task with `python3 -m coach status` (reads `coach/state.json`).
+- Run `make test-coach` after changing anything under `coach/`.
+- The coach needs no credentials and must not read `.env`.

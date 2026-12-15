@@ -1,0 +1,11 @@
+{
+ "id": "diag_a",
+ "title": "Exact Calories",
+ "topics": ["greedy_prefix", "io_implementation"],
+ "tl": 3.0,
+ "ml_mb": 256,
+ "multi_case": true,
+ "strict_output": true,
+ "minutes": 20,
+ "spoiler": "Sorted prefix sums + two pointers; a dict of prefix sums is killed by multiples of 2**61-1 (CPython int hashes are not randomized)."
+}

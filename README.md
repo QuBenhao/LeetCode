@@ -8,6 +8,7 @@ Debugging LeetCode locally, Automatic daily problems generator, submit solutions
 
 - [How to start](#how-to-start)
 - [Cookie Auto Updater](#cookie-auto-updater)
+- [ICPC Contest Coach](#icpc-contest-coach)
 -  [Interview](interview.md)
     * [Templates](algorithm_templates/templates.md) 
 - [Supported Languages](#supported-languages)
@@ -328,6 +329,74 @@ Set up automatic Cookie updates via crontab:
 - Edge
 - Firefox
 - Chromium
+
+# ICPC Contest Coach
+
+`python3 -m coach` is an open-source ICPC-style contest coach with a local ACM judge.
+It runs on the Python 3 standard library only: no third-party packages, no API keys,
+no network.
+
+## Cross-Tool & Zero-API-Key
+
+The coach protocol is written for AI coding assistants and reads the same in Claude
+Code, Codex, Forge, Cursor or any other agent:
+
+- `AGENTS.md` and `CLAUDE.md`: the repository-level coach rules every agent loads.
+- `skills/contest-coach/SKILL.md`: the harness-agnostic protocol (contests, drills,
+  hints, postmortems).
+- `.claude/commands/coach-*.md`: the same protocol as Claude Code slash commands
+  (`/coach:diagnose`, `/coach:drill`, `/coach:mock`, `/coach:hint`, `/coach:postmortem`).
+
+The agent is the coach; `python3 -m coach` is the judge. Every verdict, hint and
+penalty comes from the CLI and is appended to a local ledger, so a session is scored
+by numbers rather than impressions.
+
+## Generic Synthetic Problem Layout
+
+Every problem, bundled or authored by the coach, has the same layout:
+
+```text
+<problem>/
+├── statement.md      # what the contestant reads
+├── samples/
+│   ├── 1.in
+│   └── 1.ans
+├── main.py           # the contestant's solution (stdin -> stdout)
+└── _coach/           # coach-only; the contestant never opens it
+    ├── gen.py        # seeded random test generator
+    ├── oracle.py     # brute-force reference answer
+    ├── sol.py        # intended fast solution
+    ├── hints.json    # three minimal-spoiler hint tiers
+    └── meta.json     # topic tags, revealed only after the problem is accepted
+```
+
+## Two-Stage Local ACM Judge
+
+- `python3 -m coach test --problem <folder>` runs `main.py` on the samples. A pass is
+  recorded as `SAMPLE_AC` with `0` penalty dirt: it is progress, not a solve.
+- `python3 -m coach stress --problem <folder>` fuzzes `main.py` against the hidden
+  oracle with the seeded generator. Its verdict is the final one: `AC` means the
+  problem is solved. A failure reports `WA`, `TLE`, `RE` or `MLE`, prints the minimal
+  counterexample **input** (never the expected output) and adds the ICPC penalty of
+  `+20 min`.
+
+## Progressive Hints & Readiness Analytics
+
+`python3 -m coach hint <problem>` serves one tier per request and logs it: tier 1 is a
+question about the invariant (`0 min`), tier 2 a structure keyword (`+5 min`) and tier 3
+a minimal diff against your own code (`+5 min`). Replaying a served tier with `--tier N`
+is free.
+
+```shell
+python3 -m coach init-contest diagnostic --pack   # 90-minute mock contest on the bundled problems
+python3 -m coach drill                             # one timed problem, recommended from the ledger
+python3 -m coach status                            # clock, per-problem progress and penalty dirt
+python3 -m coach report                            # Markdown readiness report and the next drill
+```
+
+`coach status` and `coach report` turn the ledger into a readiness score: topic mastery
+with a 14-day decay, dirt rate, first-AC latency, Python-ACM trap frequency and the next
+recommended drill.
 
 # Supported Languages
 

@@ -5,7 +5,7 @@
 # or the PYTHON environment variable.
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; elif command -v python3 >/dev/null 2>&1; then echo python3; else echo python; fi)
 
-.PHONY: verify health test test-unit test-integration test-codegen test-coverage test-typescript-smoke test-go-libs clean help
+.PHONY: verify health test test-unit test-coach test-integration test-codegen test-coverage test-typescript-smoke test-go-libs clean help
 
 # Default target
 help:
@@ -14,6 +14,7 @@ help:
 	@echo "  health            - Check generated problem folder health"
 	@echo "  test              - Run all tests"
 	@echo "  test-unit         - Run unit tests only"
+	@echo "  test-coach        - Run the ICPC coach judge tests (stdlib unittest)"
 	@echo "  test-integration  - Run integration tests (requires language runtimes)"
 	@echo "  test-codegen      - Run code generation tests"
 	@echo "  test-coverage     - Run tests with coverage report"
@@ -33,10 +34,14 @@ help:
 	@echo "  PYTHON            - Python interpreter (default: .venv/bin/python if present, else python3/python)"
 
 # Run the practical local verification suite
-verify:
+verify: test-coach
 	PYTHONPATH=. $(PYTHON) -m pytest tests/ -m "(unit or codegen) and not slow" -v
 	npm test -- --runTestsByPath typescript/debug.test.ts
 	go test ./golang/models ./golang/node_random ./golang/node_neighbours ./golang/tree_next ./golang/double_linked_node_child
+
+# ICPC coach judge: verdicts, stress fuzzing, ledger, readiness scoring, starter pack
+test-coach:
+	PYTHONPATH=. $(PYTHON) -m unittest discover -s tests -p "test_coach*.py"
 
 # Check generated problem folder health
 health:

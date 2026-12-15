@@ -1,0 +1,5 @@
+{
+ "1": "When the right end moves one step, which old left ends can possibly remain in a calm stretch, and does that set only ever shrink?",
+ "2": "Monotonic deque. Keep indices with decreasing readings in one deque and increasing readings in another; the front of each is the window's max and min.",
+ "3": "Maintain hi (decreasing readings) and lo (increasing readings) deques of indices. Pop from the back while the back's reading beats the new one; while a[hi[0]] - a[lo[0]] > d, drop index `left` from either front and do left += 1. Then answer = max(r - left + 1). See _coach/sol.py lines 14-26."
+}

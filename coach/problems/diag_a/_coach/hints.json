@@ -1,0 +1,5 @@
+{
+ "1": "Write a 0 in front of the meals and look at the running totals. If window [l, r] sums to k, what must be true of two of those running totals?",
+ "2": "Sort the running totals and sweep them with two pointers at a fixed distance k. A hash table cannot survive every input here.",
+ "3": "Build p = sorted prefix sums. If k == 0 add c*(c-1)//2 over each run of c equal values; otherwise, for each x in p, add the number of entries equal to x - k (advance two monotone pointers lo/hi). See _coach/sol.py lines 9-32."
+}

@@ -1,0 +1,11 @@
+{
+ "id": "diag_b",
+ "title": "Calm Stretch",
+ "topics": ["sliding_window", "data_structures"],
+ "tl": 3.0,
+ "ml_mb": 256,
+ "multi_case": true,
+ "strict_output": true,
+ "minutes": 25,
+ "spoiler": "Two pointers with two monotonic deques (window max and min) in one pass. Binary search on the length with the same deques also passes (about 19 passes, several times slower). list.pop(0) is O(n) and dies on the sorted killer; deques reused across cases give wrong answers on the many-cases killer."
+}

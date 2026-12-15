@@ -59,10 +59,17 @@ Cargo.toml.minimal
 rust/build/
 
 # Keep shared access controls; exclude local context and session settings.
+# The shared coach slash commands are protocol, not local context; keep them tracked.
 .claude/*
 !.claude/settings.json
+!.claude/commands/
 .workbuddy/
 CLAUDE.local.md
+
+# ICPC coach: the personal ledger and contest workspaces stay local
+/coach/state.json
+/coach/state.json.lock
+/coach/workspace/
 
 # cmake
 cmake-*/

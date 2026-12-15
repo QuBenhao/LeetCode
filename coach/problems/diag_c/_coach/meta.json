@@ -1,0 +1,11 @@
+{
+ "id": "diag_c",
+ "title": "Conveyor Field",
+ "topics": ["graphs_bfs_dfs", "dp", "io_implementation"],
+ "tl": 3.0,
+ "ml_mb": 256,
+ "multi_case": true,
+ "strict_output": true,
+ "minutes": 35,
+ "spoiler": "Iterative BFS with shortest-path counting. Landing cells are an iterative DP (conveyors only push right/down, so reverse row/column order works). Computing them recursively, or flood-filling recursively, exceeds the default recursion limit on the 4e5-long conveyor row and the 200k-move serpentine; raising the limit is not a fix to teach. Allocating full-size arrays per test case TLEs on the 10^4-case killer."
+}

@@ -8,6 +8,7 @@
 
 - [快速开始](#快速开始)
 - [Cookie 自动更新工具](#cookie-自动更新工具)
+- [ICPC 竞赛教练](#icpc-竞赛教练)
 - [Interview](interview.md)
     * [模板](algorithm_templates/templates.md)
 - [支持的语言](#支持的语言)
@@ -172,6 +173,68 @@ python python/scripts/leetcode_cookie_updater.py --repo QuBenhao/LeetCode --gith
 - Edge
 - Firefox
 - Chromium
+
+# ICPC 竞赛教练
+
+`python3 -m coach` 是一个开源的 ICPC 风格竞赛教练，内置本地 ACM 评测机。
+它只依赖 Python 3 标准库：无第三方依赖、无需 API Key、不联网。
+
+## 跨工具、零 API Key
+
+教练协议面向 AI 编程助手编写，在 Claude Code、Codex、Forge、Cursor 或任何其他
+Agent 中读法一致：
+
+- `AGENTS.md` 与 `CLAUDE.md`：每个 Agent 都会加载的仓库级教练规则。
+- `skills/contest-coach/SKILL.md`：与工具无关的协议（模拟赛、专项训练、提示、复盘）。
+- `.claude/commands/coach-*.md`：同一协议的 Claude Code 斜杠命令形式
+  （`/coach:diagnose`、`/coach:drill`、`/coach:mock`、`/coach:hint`、`/coach:postmortem`）。
+
+Agent 扮演教练，`python3 -m coach` 扮演评测机。每个评测结果、提示和罚时都来自
+命令行工具，并追加写入本地账本，因此一场比赛的成绩来自数字而非印象。
+
+## 通用合成题目目录结构
+
+无论是内置题目还是由教练编写的题目，都采用同一套目录结构：
+
+```text
+<problem>/
+├── statement.md      # 选手阅读的题面
+├── samples/
+│   ├── 1.in
+│   └── 1.ans
+├── main.py           # 选手的解答（stdin -> stdout）
+└── _coach/           # 仅教练可见，选手不要打开
+    ├── gen.py        # 带随机种子的测试数据生成器
+    ├── oracle.py     # 暴力参考答案
+    ├── sol.py        # 题目预期的快速解法
+    ├── hints.json    # 三档最少剧透的提示
+    └── meta.json     # 知识点标签，题目通过后才公开
+```
+
+## 两阶段本地 ACM 评测
+
+- `python3 -m coach test --problem <folder>`：用样例运行 `main.py`。通过记为
+  `SAMPLE_AC`，罚时为 `0`：这只是进展，不算通过。
+- `python3 -m coach stress --problem <folder>`：用带种子的生成器生成数据，将 `main.py`
+  与隐藏的 oracle 对拍。它的评测结果才是最终结果：`AC` 表示题目通过。失败时给出
+  `WA`、`TLE`、`RE` 或 `MLE`，打印最小反例的**输入**（绝不输出期望答案），并记 ICPC
+  罚时 `+20 min`。
+
+## 渐进式提示与备战分析
+
+`python3 -m coach hint <problem>` 每次请求给出一档提示并记录：第 1 档是关于不变量的
+提问（`0 min`），第 2 档是一个结构关键词（`+5 min`），第 3 档是针对你代码的最小
+改动（`+5 min`）。用 `--tier N` 重看已给出的提示不罚时。
+
+```shell
+python3 -m coach init-contest diagnostic --pack   # 基于内置题目的 90 分钟模拟赛
+python3 -m coach drill                             # 单题限时训练，由账本推荐
+python3 -m coach status                            # 计时、每道题的进度与罚时
+python3 -m coach report                            # Markdown 备战报告与下一次训练建议
+```
+
+`coach status` 与 `coach report` 将账本换算为备战分数：按 14 天半衰期衰减的知识点
+掌握度、罚时比例、首次 AC 用时、Python ACM 常见陷阱统计，以及下一次推荐训练。
 
 # 支持的语言
 

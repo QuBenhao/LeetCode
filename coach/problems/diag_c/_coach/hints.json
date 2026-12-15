@@ -1,0 +1,5 @@
+{
+ "1": "You only ever choose which cell to step onto. Once you have stepped onto a given cell, is where you end up afterwards always the same, no matter when you do it?",
+ "2": "Precompute a landing cell for every conveyor with an iterative pass (bottom row up, right to left), then run an iterative BFS from S carrying a distance list and a parallel count list.",
+ "3": "Fill landing[] in reverse row/column order: for '>' at (r, c) set landing[r*m+c] = landing[r*m+c+1] when the cell to the right is not a wall (same for 'v' with row r+1), else keep its own index. BFS from S; for each non-wall neighbour x of u relax landing[x]: new distance -> copy the count, equal distance -> add it modulo 1e9+7. See _coach/sol.py lines 14-48."
+}
