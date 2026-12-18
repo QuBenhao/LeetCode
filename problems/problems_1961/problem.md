@@ -1,36 +1,35 @@
 # 1961. Check If String Is a Prefix of Array [Rating: 1234.06]
 
-Given a string `s` and an array of strings `words`, determine whether `s` is a **prefix string** of `words`.
+<p>Given a string <code>s</code> and an array of strings <code>words</code>, determine whether <code>s</code> is a <strong>prefix string</strong> of <code>words</code>.</p>
 
-A string `s` is a **prefix string** of `words` if `s` can be made by concatenating the first `k` strings in `words` for some **positive** `k` no larger than `words.length`.
+<p>A string <code>s</code> is a <strong>prefix string</strong> of <code>words</code> if <code>s</code> can be made by concatenating the first <code>k</code> strings in <code>words</code> for some <strong>positive</strong> <code>k</code> no larger than <code>words.length</code>.</p>
 
-Return `true` *if* `s` *is a **prefix string** of* `words`*, or* `false` *otherwise*.
+<p>Return <code>true</code><em> if </em><code>s</code><em> is a <strong>prefix string</strong> of </em><code>words</code><em>, or </em><code>false</code><em> otherwise</em>.</p>
 
- 
+<p>&nbsp;</p>
+<p><strong class="example">Example 1:</strong></p>
 
-**Example 1:**
+<pre>
+<strong>Input:</strong> s = &quot;iloveleetcode&quot;, words = [&quot;i&quot;,&quot;love&quot;,&quot;leetcode&quot;,&quot;apples&quot;]
+<strong>Output:</strong> true
+<strong>Explanation:</strong>
+s can be made by concatenating &quot;i&quot;, &quot;love&quot;, and &quot;leetcode&quot; together.
+</pre>
 
-```
-Input: s = "iloveleetcode", words = ["i","love","leetcode","apples"]
-Output: true
-Explanation:
-s can be made by concatenating "i", "love", and "leetcode" together.
-```
+<p><strong class="example">Example 2:</strong></p>
 
-**Example 2:**
+<pre>
+<strong>Input:</strong> s = &quot;iloveleetcode&quot;, words = [&quot;apples&quot;,&quot;i&quot;,&quot;love&quot;,&quot;leetcode&quot;]
+<strong>Output:</strong> false
+<strong>Explanation:</strong>
+It is impossible to make s using a prefix of arr.</pre>
 
-```
-Input: s = "iloveleetcode", words = ["apples","i","love","leetcode"]
-Output: false
-Explanation:
-It is impossible to make s using a prefix of arr.
-```
+<p>&nbsp;</p>
+<p><strong>Constraints:</strong></p>
 
- 
-
-**Constraints:**
-
-- `1 <= words.length <= 100`
-- `1 <= words[i].length <= 20`
-- `1 <= s.length <= 1000`
-- `words[i]` and `s` consist of only lowercase English letters.
+<ul>
+	<li><code>1 &lt;= words.length &lt;= 100</code></li>
+	<li><code>1 &lt;= words[i].length &lt;= 20</code></li>
+	<li><code>1 &lt;= s.length &lt;= 1000</code></li>
+	<li><code>words[i]</code> and <code>s</code> consist of only lowercase English letters.</li>
+</ul>
