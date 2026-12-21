@@ -782,6 +782,7 @@ members = [
 	"problems/problems_1961",
 	"problems/problems_2104",
 	"problems/problems_2060",
+	"problems/problems_3545",
 ]
 
 [package]
@@ -1586,3 +1587,4 @@ solution_3500 = { path = "problems/problems_3500", features = ["solution_3500"] 
 solution_1961 = { path = "problems/problems_1961", features = ["solution_1961"] }
 solution_2104 = { path = "problems/problems_2104", features = ["solution_2104"] }
 solution_2060 = { path = "problems/problems_2060", features = ["solution_2060"] }
+solution_3545 = { path = "problems/problems_3545", features = ["solution_3545"] }
