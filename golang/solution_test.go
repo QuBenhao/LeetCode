@@ -1,10 +1,10 @@
 package golang
 
 import (
-	problem "leetCode/problems/problems_319"
+	problem "leetCode/problems/problems_672"
 	"testing"
 )
 
 func TestSolution(t *testing.T) {
-	TestEach(t, "319", "problems", problem.Solve)
+	TestEach(t, "672", "problems", problem.Solve)
 }
